@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Tebak Angka</title>
+    
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        p {
+            color: #7f8c8d;
+            margin-bottom: 20px;
+        }
+        input {
+            padding: 12px;
+            width: 80%;
+            margin-bottom: 15px;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            font-size: 16px;
+            text-align: center;
+            transition: 0.3s;
+        }
+        input:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        #tombolReset {
+            background-color: #2ecc71;
+            display: none; /* Disembunyikan sampai game selesai */
+        }
+        #tombolReset:hover {
+            background-color: #27ae60;
+        }
+        #pesan {
+            margin-top: 20px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🎮 Tebak Angka</h1>
+        <p>Saya telah memikirkan angka dari 1 - 100.</p>
+        
+        <input type="number" id="inputTebakan" placeholder="Ketik angkamu di sini..." autofocus>
+        <br>
+        <button onclick="cekTebakan()" id="tombolTebak">Tebak!</button>
+        <button onclick="resetGame()" id="tombolReset">Main Lagi</button>
+        
+        <p id="pesan"></p>
+    </div>
+
+    <script>
+        // Membuat angka acak seperti Random.Next() di C#
+        let angkaRahasia = Math.floor(Math.random() * 100) + 1;
+        let jumlahTebakan = 0;
+
+        function cekTebakan() {
+            let input = document.getElementById("inputTebakan").value;
+            let pesan = document.getElementById("pesan");
+            let tebakan = parseInt(input);
+
+            // Validasi jika input kosong atau di luar jangkauan
+            if (isNaN(tebakan) || tebakan < 1 || tebakan > 100) {
+                pesan.innerText = "⚠️ Harap masukkan angka antara 1 sampai 100.";
+                pesan.style.color = "#e74c3c"; // Warna merah
+                return;
+            }
+
+            jumlahTebakan++;
+
+            // Pengecekan kondisi tebakan
+            if (tebakan < angkaRahasia) {
+                pesan.innerText = `📉 Terlalu rendah! Coba lebih besar. (Percobaan: ${jumlahTebakan})`;
+                pesan.style.color = "#f39c12"; // Warna oranye
+            } else if (tebakan > angkaRahasia) {
+                pesan.innerText = `📈 Terlalu tinggi! Coba lebih kecil. (Percobaan: ${jumlahTebakan})`;
+                pesan.style.color = "#f39c12"; // Warna oranye
+            } else {
+                pesan.innerText = `🎉 Tepat sekali! Angkanya adalah ${angkaRahasia}. Kamu berhasil dalam ${jumlahTebakan} kali tebakan!`;
+                pesan.style.color = "#27ae60"; // Warna hijau
+                
+                // UX: Sembunyikan tombol tebak, munculkan tombol reset
+                document.getElementById("tombolTebak").style.display = "none";
+                document.getElementById("tombolReset").style.display = "inline-block";
+            }
+            
+            // Kosongkan kolom input agar user tidak perlu menghapus manual
+            document.getElementById("inputTebakan").value = "";
+            document.getElementById("inputTebakan").focus();
+        }
+
+        // Fungsi untuk memulai ulang game tanpa perlu me-refresh halaman web
+        function resetGame() {
+            angkaRahasia = Math.floor(Math.random() * 100) + 1;
+            jumlahTebakan = 0;
+            
+            document.getElementById("pesan").innerText = "";
+            document.getElementById("tombolTebak").style.display = "inline-block";
+            document.getElementById("tombolReset").style.display = "none";
+            
+            document.getElementById("inputTebakan").value = "";
+            document.getElementById("inputTebakan").focus();
+        }
+    </script>
+</body>
+</html>
