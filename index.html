@@ -2,31 +2,264 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Pusat Game Arcade</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Snake Game Mobile</title>
     <style>
-        body { font-family: sans-serif; text-align: center; margin-top: 50px; }
-        .tombol-game {
-            display: inline-block;
-            background-color: #3498db;
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #2c3e50;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
             color: white;
-            padding: 15px 30px;
-            text-decoration: none; /* Menghilangkan garis bawah pada link */
-            border-radius: 8px;
-            font-size: 18px;
-            margin: 10px;
-            transition: 0.3s;
+            touch-action: none; /* Mencegah layar HP tergeser saat main */
         }
-        .tombol-game:hover { background-color: #2980b9; }
+        .container {
+            background-color: #34495e;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            text-align: center;
+            max-width: 100%;
+        }
+        h1 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            color: #2ecc71;
+            letter-spacing: 2px;
+            font-size: 24px;
+        }
+        .score-board {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            background-color: #2c3e50;
+            padding: 8px;
+            border-radius: 8px;
+            display: inline-block;
+            min-width: 120px;
+        }
+        canvas {
+            background-color: #1a252f;
+            border: 4px solid #2ecc71;
+            border-radius: 5px;
+            box-shadow: 0 0 20px rgba(46, 204, 113, 0.2);
+            display: block;
+            margin: 0 auto;
+            max-width: 100%; /* Agar muat di layar HP kecil */
+            height: auto;
+        }
+        
+        /* CSS Untuk Tombol Reset */
+        #btnReset {
+            margin-top: 15px;
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            display: none;
+        }
+        #btnReset:hover {
+            background-color: #c0392b;
+        }
+
+        /* CSS Untuk Tombol Arah (D-Pad) di HP */
+        .d-pad {
+            display: grid;
+            grid-template-columns: 60px 60px 60px;
+            grid-template-rows: 60px 60px;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .d-btn {
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #27ae60;
+        }
+        .d-btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 0 0 #27ae60; /* Efek tombol tertekan */
+        }
+        
+        /* Posisi tombol D-Pad */
+        .up { grid-column: 2; grid-row: 1; }
+        .left { grid-column: 1; grid-row: 2; }
+        .down { grid-column: 2; grid-row: 2; }
+        .right { grid-column: 3; grid-row: 2; }
+        
+        /* Sembunyikan panduan keyboard di HP */
+        .panduan {
+            margin-top: 15px;
+            font-size: 12px;
+            color: #bdc3c7;
+        }
     </style>
 </head>
 <body>
 
-    <h1>🎮 Selamat Datang di Web Game Saya!</h1>
-    <p>Pilih game yang ingin kamu mainkan:</p>
+    <div class="container">
+        <h1>SNAKE GAME</h1>
+        <div class="score-board">Skor: <span id="skor">0</span></div>
+        
+        <canvas id="gameCanvas" width="300" height="300"></canvas>
+        
+        <button id="btnReset" onclick="resetGame()">Main Lagi</button>
 
-    <a href="tebak-angka.html" class="tombol-game">Tebak Angka</a>
-    
-    <a href="game-kedua.html" class="tombol-game">Game Kedua (Segera Hadir)</a>
+        <div class="d-pad" id="kontrolPad">
+            <button class="d-btn up" onclick="setArah('ATAS')">⬆️</button>
+            <button class="d-btn left" onclick="setArah('KIRI')">⬅️</button>
+            <button class="d-btn down" onclick="setArah('BAWAH')">⬇️</button>
+            <button class="d-btn right" onclick="setArah('KANAN')">➡️</button>
+        </div>
+        
+        <div class="panduan">Bisa dimainkan dengan tombol layar atau panah keyboard.</div>
+    </div>
 
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+        
+        const ukuranGrid = 15; // Disesuaikan agar lebih pas di kanvas ukuran 300x300
+        let skor = 0;
+        let gameLoop;
+        
+        let ular = [{ x: 150, y: 150 }];
+        let makanan = { x: 75, y: 75 };
+        
+        let dx = 0;
+        let dy = 0;
+
+        // 1. FUNGSI BARU: Mengatur arah yang bisa dipanggil dari keyboard ATAU tombol layar
+        function setArah(arahTarget) {
+            const arahSekarangKiri = dx === -ukuranGrid;
+            const arahSekarangKanan = dx === ukuranGrid;
+            const arahSekarangAtas = dy === -ukuranGrid;
+            const arahSekarangBawah = dy === ukuranGrid;
+
+            // Logika anti-putar balik
+            if (arahTarget === 'KIRI' && !arahSekarangKanan) {
+                dx = -ukuranGrid; dy = 0;
+            }
+            if (arahTarget === 'ATAS' && !arahSekarangBawah) {
+                dx = 0; dy = -ukuranGrid;
+            }
+            if (arahTarget === 'KANAN' && !arahSekarangKiri) {
+                dx = ukuranGrid; dy = 0;
+            }
+            if (arahTarget === 'BAWAH' && !arahSekarangAtas) {
+                dx = 0; dy = ukuranGrid;
+            }
+        }
+
+        // 2. Hubungkan Keyboard ke fungsi setArah()
+        document.addEventListener("keydown", function(event) {
+            if([37, 38, 39, 40].indexOf(event.keyCode) > -1) {
+                event.preventDefault(); // Mencegah layar browser tergeser
+            }
+            
+            if (event.keyCode === 37) setArah('KIRI');
+            if (event.keyCode === 38) setArah('ATAS');
+            if (event.keyCode === 39) setArah('KANAN');
+            if (event.keyCode === 40) setArah('BAWAH');
+        });
+
+        function acakMakanan() {
+            makanan.x = Math.floor(Math.random() * (canvas.width / ukuranGrid)) * ukuranGrid;
+            makanan.y = Math.floor(Math.random() * (canvas.height / ukuranGrid)) * ukuranGrid;
+            
+            ular.forEach(function(bagian) {
+                if (bagian.x === makanan.x && bagian.y === makanan.y) acakMakanan();
+            });
+        }
+
+        function gambar() {
+            ctx.fillStyle = "#1a252f";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = "#e74c3c";
+            ctx.fillRect(makanan.x, makanan.y, ukuranGrid, ukuranGrid);
+
+            ular.forEach((bagian, index) => {
+                ctx.fillStyle = index === 0 ? "#2ecc71" : "#27ae60";
+                ctx.strokeStyle = "#1a252f";
+                ctx.fillRect(bagian.x, bagian.y, ukuranGrid, ukuranGrid);
+                ctx.strokeRect(bagian.x, bagian.y, ukuranGrid, ukuranGrid);
+            });
+        }
+
+        function gerakUlar() {
+            if (dx === 0 && dy === 0) return;
+
+            const kepalaBaru = { x: ular[0].x + dx, y: ular[0].y + dy };
+            ular.unshift(kepalaBaru);
+
+            if (kepalaBaru.x === makanan.x && kepalaBaru.y === makanan.y) {
+                skor += 10;
+                document.getElementById("skor").innerText = skor;
+                acakMakanan();
+            } else {
+                ular.pop();
+            }
+        }
+
+        function cekKalah() {
+            const nabrakKiri = ular[0].x < 0;
+            const nabrakKanan = ular[0].x >= canvas.width;
+            const nabrakAtas = ular[0].y < 0;
+            const nabrakBawah = ular[0].y >= canvas.height;
+
+            if (nabrakKiri || nabrakKanan || nabrakAtas || nabrakBawah) return true;
+
+            for (let i = 1; i < ular.length; i++) {
+                if (ular[i].x === ular[0].x && ular[i].y === ular[0].y) return true;
+            }
+            return false;
+        }
+
+        function main() {
+            if (cekKalah()) {
+                clearInterval(gameLoop);
+                document.getElementById("btnReset").style.display = "inline-block";
+                document.getElementById("kontrolPad").style.display = "none"; // Sembunyikan arah saat kalah
+                return;
+            }
+
+            gerakUlar();
+            gambar();
+        }
+
+        function resetGame() {
+            skor = 0;
+            document.getElementById("skor").innerText = skor;
+            ular = [{ x: 150, y: 150 }];
+            dx = 0;
+            dy = 0;
+            
+            document.getElementById("btnReset").style.display = "none";
+            document.getElementById("kontrolPad").style.display = "grid"; // Munculkan arah lagi
+            
+            acakMakanan();
+            gameLoop = setInterval(main, 150); // Kecepatan gerak diatur ke 150ms agar nyaman di HP
+        }
+
+        acakMakanan();
+        gambar();
+        gameLoop = setInterval(main, 150);
+    </script>
 </body>
 </html>
