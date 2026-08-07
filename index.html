@@ -2,30 +2,223 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Pusat Game Arcade</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Web Game</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
     <style>
-        body { font-family: sans-serif; text-align: center; margin-top: 50px; }
-        .tombol-game {
-            display: inline-block;
-            background-color: #3498db;
-            color: white;
-            padding: 15px 30px;
-            text-decoration: none; /* Menghilangkan garis bawah pada link */
-            border-radius: 8px;
-            font-size: 18px;
-            margin: 10px;
-            transition: 0.3s;
+        /* Pengaturan Warna Utama (Palet Modern) */
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2980b9;
+            --bg-color: #f8f9fa;
+            --text-color: #2c3e50;
+            --card-bg: #ffffff;
         }
-        .tombol-game:hover { background-color: #2980b9; }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 50px 20px;
+        }
+
+        /* Bagian Header */
+        .header-container {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .header-container h1 {
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .header-container h1 i {
+            color: var(--primary-color);
+        }
+
+        .header-container p {
+            font-size: 1.1rem;
+            color: #7f8c8d;
+        }
+
+        /* Sistem Grid untuk Daftar Game (Otomatis menyesuaikan jumlah game) */
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        /* Desain Kartu Menu Game */
+        .game-card {
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            padding: 40px 20px;
+            text-align: center;
+            text-decoration: none;
+            color: var(--text-color);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Efek Hover (Saat kursor diarahkan) */
+        .game-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            border-color: var(--primary-color);
+        }
+
+        .game-icon {
+            font-size: 3.5rem;
+            color: var(--primary-color);
+            transition: color 0.3s ease;
+            margin-bottom: 10px;
+        }
+
+        .game-card:hover .game-icon {
+            color: var(--secondary-color);
+            transform: scale(1.1);
+        }
+
+        .game-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+
+        .game-desc {
+            font-size: 0.95rem;
+            color: #95a5a6;
+            margin-bottom: 15px;
+        }
+
+        .play-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            width: 100%;
+        }
+
+        .game-card:hover .play-btn {
+            background-color: var(--secondary-color);
+        }
+
+        /* Footer */
+        footer {
+            margin-top: auto;
+            padding-top: 60px;
+            color: #bdc3c7;
+            font-size: 0.9rem;
+        }
+
+        /* Mode Responsif untuk Layar HP */
+        @media (max-width: 600px) {
+            .header-container h1 {
+                font-size: 1.8rem;
+            }
+            .game-grid {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
 <body>
 
-    <h1>🎮 Selamat Datang di Web Game Saya!</h1>
-    <p>Pilih game yang ingin kamu mainkan:</p>
+    <div class="header-container">
+        <h1><i class="fas fa-gamepad"></i> Selamat Datang di Web Game Saya!</h1>
+        <p>Pilih game seru yang ingin kamu mainkan hari ini:</p>
+    </div>
 
-    <a href="tebak-angka.html" class="tombol-game">Tebak Angka</a>
-    
-    <a href="snake.html" class="tombol-game">Game Ular (Snake)</a>
+    <div class="game-grid">
+        <a href="link-tebak-angka.html" class="game-card">
+            <i class="fas fa-sort-numeric-up game-icon"></i>
+            <div class="game-title">Tebak Angka</div>
+            <div class="game-desc">Uji instingmu dengan menebak angka rahasia!</div>
+            <button class="play-btn">Mainkan</button>
+        </a>
+
+        <a href="link-snake.html" class="game-card">
+            <i class="fas fa-ghost game-icon"></i> <div class="game-title">Game Ular (Snake)</div>
+            <div class="game-desc">Beri makan ularmu dan jangan tabrak dinding.</div>
+            <button class="play-btn">Mainkan</button>
+        </a>
+
+        <a href="link-tictactoe.html" class="game-card">
+            <i class="fas fa-border-all game-icon"></i>
+            <div class="game-title">Tic Tac Toe</div>
+            <div class="game-desc">Game klasik silang dan bulat melawan AI.</div>
+            <button class="play-btn">Mainkan</button>
+        </a>
+
+        <a href="link-memory.html" class="game-card">
+            <i class="fas fa-brain game-icon"></i>
+            <div class="game-title">Memory Game</div>
+            <div class="game-desc">Cocokkan kartu dan latih daya ingat otakmu.</div>
+            <button class="play-btn">Mainkan</button>
+        </a>
+        
+        <a href="link-pong.html" class="game-card">
+            <i class="fas fa-table-tennis game-icon"></i>
+            <div class="game-title">Ping Pong</div>
+            <div class="game-desc">Pantulkan bola lewati garis pertahanan lawan.</div>
+            <button class="play-btn">Mainkan</button>
+        </a>
+
+        <a href="link-tetris.html" class="game-card">
+            <i class="fas fa-cubes game-icon"></i>
+            <div class="game-title">Tetris</div>
+            <div class="game-desc">Susun balok yang jatuh agar tidak menumpuk.</div>
+            <button class="play-btn">Mainkan</button>
+        </a>
+    </div>
+
+    <footer>
+        &copy; 2026 Portal Web Game. Dibuat dengan HTML & CSS.
+    </footer>
+
+    <script>
+        // Script sederhana untuk memberikan notifikasi jika link belum dibuat
+        document.querySelectorAll('.game-card').forEach(card => {
+            card.addEventListener('click', function(e) {
+                const link = this.getAttribute('href');
+                if(link.includes('link-')) {
+                    e.preventDefault();
+                    const gameName = this.querySelector('.game-title').innerText;
+                    alert('Halaman untuk ' + gameName + ' belum terhubung! Pastikan kamu mengganti ' + link + ' dengan file HTML aslimu.');
+                }
+            });
+        });
+    </script>
 </body>
 </html>
